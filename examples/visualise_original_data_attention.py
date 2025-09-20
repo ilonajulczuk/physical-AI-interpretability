@@ -307,6 +307,8 @@ def main():
     parser = argparse.ArgumentParser(description="Analyze policy behavior on dataset episodes")
     parser.add_argument("--dataset-repo-id", type=str, required=True,
                         help="Repository ID of the dataset to analyze")
+    parser.add_argument("--dataset-dir", type=str, required=False,
+                        help="Directory of the dataset to analyze (if used, the repo ID is ignored)")
     parser.add_argument("--episode-id", type=int, default=None,
                         help="Episode ID to analyze (if not specified, analyzes all episodes)")
     parser.add_argument("--policy-path", type=str, required=True,
@@ -331,14 +333,20 @@ def main():
         "bfloat16": torch.bfloat16
     }
     model_dtype = dtype_map[args.model_dtype]
-    
-    print(f"Loading dataset: {args.dataset_repo_id}")
+
+    if args.dataset_dir:
+        print(f"Loading dataset from directory: {args.dataset_dir}")
+    else:
+        print(f"Loading dataset: {args.dataset_repo_id}")
     print(f"Policy path: {args.policy_path}")
     print(f"Using device: {device}")
     
     # Load dataset
     try:
-        dataset = LeRobotDataset(args.dataset_repo_id)
+        if args.dataset_dir:
+            dataset = LeRobotDataset(args.dataset_repo_id, root=args.dataset_dir)
+        else:
+            dataset = LeRobotDataset(args.dataset_repo_id)
         print(f"Dataset loaded successfully. Total episodes: {dataset.num_episodes}")
         
     except Exception as e:
